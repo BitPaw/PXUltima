@@ -79,7 +79,7 @@ PXPublic void PXAPI PXRectangleXYWHI32ToLTRBI32(const PXRectangleXYWHI32 PXREF p
 
 PXPublic void PXAPI PXRectangleXYWHIFromLTRBI32(PXRectangleXYWHI32 PXREF pxRectangleXYWHI32, const PXRectangleLTRBI32 PXREF pxRectangleLTRBI32);
 
-PXPublic void PXAPI PXRectangleXYWHI32ToVertex(const PXRectangleXYWHI32 PXREF pxRectangleXYWHI32, const PXVector2F32 PXREF screenSize, PXRectangleVertexF32 PXREF pxRectangleVertexF32);
+PXPublic void PXAPI PXRectangleXYWHI32ToVertex(const PXRectangleXYWHI32 PXREF pxRectangleXYWHI32, const PXVector2_F32 PXREF screenSize, PXRectangleVertexF32 PXREF pxRectangleVertexF32);
 
 PXPublic void PXAPI PXRectangleXYWHI32AddLTRBI32(PXRectangleXYWHI32 PXREF pxRectangleXYWHI32, const PXRectangleLTRBI32 PXREF pxRectangleLTRBI32);
 
