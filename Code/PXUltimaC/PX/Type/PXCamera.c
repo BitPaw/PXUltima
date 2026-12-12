@@ -55,7 +55,7 @@ PXResult PXAPI PXCameraCreate(PXCamera** pxCameraREF, PXCameraCreateInfo PXREF p
 
     PXCameraViewChange(pxCamera, pxCameraCreateInfo->Perspective);
 
-    const PXVector3F32 position = { 0,0,0 };
+    const PXVector3_F32 position = { 0,0,0 };
     //PXCameraRotate(pxCamera, &position);
 
     return PXResultOK;
@@ -228,8 +228,6 @@ static void addFrustumHandles
     }
 }
 
-
-
 PXResult PXAPI PXCameraDraw(PXCamera PXREF pxCamera, PXEngineUIDrawInfo PXREF pxDrawInfo)
 {
     if(!(pxCamera && pxDrawInfo))
@@ -256,7 +254,7 @@ PXResult PXAPI PXCameraDraw(PXCamera PXREF pxCamera, PXEngineUIDrawInfo PXREF px
         aspect = 1.0f;
 
     /* Prepare trig for frustum */
-    float fovY = fovY_deg * (float)(PXMathPI / 180.0);
+    float fovY = fovY_deg * (float)(PXMathPI_F64 / 180.0);
     float t = tanf(0.5f * fovY);
     float nh = t * nearD;
     float nw = nh * aspect;
@@ -371,9 +369,9 @@ PXResult PXAPI PXCameraGLFPP(const PXCamera PXREF pxCamera, const PXCameraPerspe
             gluPerspective(pxCamera->FieldOfView, aspectRatio, pxCamera->Near, pxCamera->Far);
             glMatrixMode(GL_MODELVIEW);
             glLoadIdentity();
-            //glRotatef(-PXMathRadiansToDegree(pxCamera->CurrentRotation.X), 1.0f, 0.0f, 0.0f);
-            //glRotatef(-PXMathRadiansToDegree(pxCamera->CurrentRotation.Y), 0.0f, 1.0f, 0.0f);
-            //glRotatef(-PXMathRadiansToDegree(pxCamera->CurrentRotation.Z), 0.0f, 0.0f, 1.0f);
+            //glRotatef(-PXMathRADToDEG(pxCamera->CurrentRotation.X), 1.0f, 0.0f, 0.0f);
+            //glRotatef(-PXMathRADToDEG(pxCamera->CurrentRotation.Y), 0.0f, 1.0f, 0.0f);
+            //glRotatef(-PXMathRADToDEG(pxCamera->CurrentRotation.Z), 0.0f, 0.0f, 1.0f);
             glTranslatef
             (
                 -pxCamera->Transform.Position.X, 
@@ -472,7 +470,7 @@ void PXAPI PXCameraViewChange(PXCamera PXREF camera, const PXCameraPerspective c
     }
 }
 
-void PXAPI PXCameraRotate(PXCamera PXREF camera, const PXVector3F32 PXREF vector3F)
+void PXAPI PXCameraRotate(PXCamera PXREF camera, const PXVector3_F32 PXREF vector3F)
 {
     if(!(camera && vector3F))
     {
@@ -493,7 +491,7 @@ void PXAPI PXCameraRotate(PXCamera PXREF camera, const PXVector3F32 PXREF vector
 
 #if 1
 
-    const float MAX_PITCH = 89.0f * (PXMathPI / 180.0f); // 89 degrees in radians
+    const float MAX_PITCH = 89.0f * (PXMathPI_F64 / 180.0f); // 89 degrees in radians
 
 #if 1
     // Limit pitch
@@ -506,13 +504,13 @@ void PXAPI PXCameraRotate(PXCamera PXREF camera, const PXVector3F32 PXREF vector
 
     // Limit yaw
 #if 1
-    if(camera->AccumulatorRAD.Yaw > PXMathPI) 
+    if(camera->AccumulatorRAD.Yaw > PXMathPI_F64)
     {
-        camera->AccumulatorRAD.Yaw -= 2.0f * PXMathPI;
+        camera->AccumulatorRAD.Yaw -= 2.0f * PXMathPI_F64;
     }
-    else if(camera->AccumulatorRAD.Yaw < -PXMathPI) 
+    else if(camera->AccumulatorRAD.Yaw < -PXMathPI_F64)
     {
-        camera->AccumulatorRAD.Yaw += 2.0f * PXMathPI;
+        camera->AccumulatorRAD.Yaw += 2.0f * PXMathPI_F64;
     }
 #endif
 
@@ -555,10 +553,10 @@ void PXAPI PXCameraRotate(PXCamera PXREF camera, const PXVector3F32 PXREF vector
     float halfPitch = camera->AccumulatorRAD.Pitch * 0.5f;
 
     // Convert degrees to radians if your cos/sin functions expect radians!
-    float cosY = PXMathCosinusDEGF32(halfYaw);
-    float sinY = PXMathSinusDEGF32(halfYaw);
-    float cosP = PXMathCosinusDEGF32(halfPitch);
-    float sinP = PXMathSinusDEGF32(halfPitch);    
+    float cosY = PXMathCosDEGF32(halfYaw);
+    float sinY = PXMathSinDEGF32(halfYaw);
+    float cosP = PXMathCosDEGF32(halfPitch);
+    float sinP = PXMathSinDEGF32(halfPitch);    
 
     
 
@@ -588,7 +586,7 @@ void PXAPI PXCameraRotateXYZ(PXCamera PXREF camera, const PXF32 x, const PXF32 y
         return;
     }
 
-    const PXVector3F32 vector = { x, y, z };
+    const PXVector3_F32 vector = { x, y, z };
 
     PXCameraRotate(camera, &vector);
 }
@@ -600,12 +598,12 @@ void PXAPI PXCameraMoveXYZ(PXCamera PXREF camera, const PXF32 x, const PXF32 y, 
         return;
     }
 
-    const PXVector3F32 vector3F = { x, y, z };
+    const PXVector3_F32 vector3F = { x, y, z };
 
     PXCameraMove(camera, &vector3F);
 }
 
-void PXAPI PXCameraMove(PXCamera PXREF camera, const PXVector3F32 PXREF vector3F)
+void PXAPI PXCameraMove(PXCamera PXREF camera, const PXVector3_F32 PXREF vector3F)
 {
     if(!camera)
     {
@@ -617,77 +615,77 @@ void PXAPI PXCameraMove(PXCamera PXREF camera, const PXVector3F32 PXREF vector3F
         return;
     }
 
-    PXVector3F32 xAxis = { 0,0,0 };
-    const PXVector3F32 yAxis = { 0, vector3F->Y, 0 };
-    PXVector3F32 zAxis = { 0,0,0 };
+    PXVector3_F32 xAxis = { 0,0,0 };
+    const PXVector3_F32 yAxis = { 0, vector3F->Y, 0 };
+    PXVector3_F32 zAxis = { 0,0,0 };
 
     // ...
     {
-        const PXVector3F32 up = { 0, 1, 0 };
-        const PXVector3F32 lookAtPosition = { camera->LookAtPosition.X, camera->LookAtPosition.Y, camera->LookAtPosition.Z };
+        const PXVector3_F32 up = { 0, 1, 0 };
+        const PXVector3_F32 lookAtPosition = { camera->LookAtPosition.X, camera->LookAtPosition.Y, camera->LookAtPosition.Z };
 
-        PXVector3F32CrossProduct(&xAxis, &lookAtPosition, &up);
-        PXVector3F32Normalize(&xAxis);
-        PXVector3F32MultiplyXYZ(&xAxis, vector3F->X, 0, vector3F->X);
+        PXVector3CrossProduct_F32(&xAxis, &lookAtPosition, &up);
+        PXVector3Normalize_F32(&xAxis);
+        PXVector3MulXYZ_F32(&xAxis, vector3F->X, 0, vector3F->X);
 
         zAxis = lookAtPosition;
 
-        PXVector3F32Normalize(&zAxis);
-        PXVector3F32MultiplyXYZ(&zAxis, vector3F->Z, 0, vector3F->Z);
+        PXVector3Normalize_F32(&zAxis);
+        PXVector3MulXYZ_F32(&zAxis, vector3F->Z, 0, vector3F->Z);
     }
 
     {
-        PXVector3F32 targetedMovement = { 0,0,0 };
+        PXVector3_F32 targetedMovement = { 0,0,0 };
 
-        PXVector3F32Add(&targetedMovement, &xAxis);
-        PXVector3F32Add(&targetedMovement, &yAxis);
-        PXVector3F32Add(&targetedMovement, &zAxis);
-        PXVector3F32MultiplyS(&targetedMovement, camera->WalkSpeed);
+        PXVector3Add_F32(&targetedMovement, &xAxis);
+        PXVector3Add_F32(&targetedMovement, &yAxis);
+        PXVector3Add_F32(&targetedMovement, &zAxis);
+        PXVector3MulScalar_F32(&targetedMovement, camera->WalkSpeed);
 
-        PXVector3F32Add(&camera->Transform.Position.V3, &targetedMovement);
+        PXVector3Add_F32(&camera->Transform.Position.V3, &targetedMovement);
 
-        //PXMatrix4x4FMove3F(&camera->MatrixModel, &targetedMovement);
+        //PXMatrixR4C4FMove3F(&camera->MatrixModel, &targetedMovement);
     }
 }
 
 void PXAPI PXCameraFollow(PXCamera PXREF camera, const PXF32 deltaTime)
 {
-    PXVector3F32 positionCurrent;
-    PXVector3F32 positionDesired;
+    PXVector3_F32 positionCurrent;
+    PXVector3_F32 positionDesired;
 
-    PXVector3F32 rotationCurrent;
-    PXVector3F32 rotationDesired;
+    PXVector3_F32 rotationCurrent;
+    PXVector3_F32 rotationDesired;
 
-    PXVector3F32 positionDelta;
-    PXVector3F32 rotationDelta;
+    PXVector3_F32 positionDelta;
+    PXVector3_F32 rotationDelta;
 
     if(!camera->Target)
     {
         return;
     }
 
-   // PXMatrix4x4FPositionGet(&camera->MatrixModel, &positionCurrent); // Get current camera pos
-    PXMatrix4x4FPositionGet(camera->Target, &positionDesired); // get current target pos
+   // PXMatrixR4C4FPositionGet(&camera->MatrixModel, &positionCurrent); // Get current camera pos
+    PXMatrixR4C4PositionGet_F32(camera->Target, &positionDesired); // get current target pos
 
 
 
-   // PXMatrix4x4FRotationGet(&camera->MatrixView, &rotationCurrent); // Get current camera pos
-    PXMatrix4x4FRotationGet(camera->Target, &rotationDesired); // get current target pos
+   // PXMatrixR4C4FRotationGet(&camera->MatrixView, &rotationCurrent); // Get current camera pos
+    PXMatrixR4C4FRotationGet(camera->Target, &rotationDesired); // get current target pos
 
     camera->FollowSpeed = 12.3;
 
     //PXVector3F32Add(&positionCurrent, &camera->Offset); // add offset to target pos
-    PXVector3F32Add(&positionDesired, &camera->Offset); // add offset to target pos
+    PXVector3Add_F32(&positionDesired, &camera->Offset); // add offset to target pos
 
 
-    PXVector3F32 eye = { 0,0,0 };
-    PXVector3F32 center = { 0,0,0 };
-    PXVector3F32 up = { 0,1,0 };
+    PXVector3_F32 eye = { 0,0,0 };
+    PXVector3_F32 center = { 0,0,0 };
+    PXVector3_F32 up = { 0,1,0 };
 
-    // PXMatrix4x4FLookAt(&camera->MatrixModel, &eye, &desiredPosition, &up);
+    // PXMatrixR4C4FLookAt(&camera->MatrixModel, &eye, &desiredPosition, &up);
 
-    PXVector3F32Interpolate(&positionDesired, &positionCurrent, camera->FollowSpeed * deltaTime); // calculate delta movement
-    PXVector3F32Interpolate(&rotationDesired, &rotationCurrent, camera->FollowSpeed * deltaTime); // calculate delta movement
+    PXVector3Lerp_F32(&positionDesired, &positionCurrent, camera->FollowSpeed * deltaTime); // calculate delta movement
+    PXVector3Lerp_F32(&rotationDesired, &rotationCurrent, camera->FollowSpeed * deltaTime); // calculate delta movement
 
 #if 0
     // Not how i want it.
@@ -723,13 +721,13 @@ void PXAPI PXCameraFollow(PXCamera PXREF camera, const PXF32 deltaTime)
 
 
 
-   // PXMatrix4x4FPositionSet(&camera->MatrixModel, &positionDesired); // Set delte movement
-   // PXMatrix4x4FRotationSet(&camera->MatrixView, &rotationDesired);
+   // PXMatrixR4C4FPositionSet(&camera->MatrixModel, &positionDesired); // Set delte movement
+   // PXMatrixR4C4FRotationSet(&camera->MatrixView, &rotationDesired);
 
 
-    PXVector3F32 rotation;
+    PXVector3_F32 rotation;
 
-    //PXMatrix4x4FRotationGet(&camera->MatrixView, &rotation);
+    //PXMatrixR4C4FRotationGet(&camera->MatrixView, &rotation);
 
 #if 0
     PXLogPrint
@@ -741,9 +739,9 @@ void PXAPI PXCameraFollow(PXCamera PXREF camera, const PXF32 deltaTime)
         camera->Target->Data[TransformX],
         camera->Target->Data[TransformY],
         camera->Target->Data[TransformZ],
-        PXMathRadiansToDegree(rotation.X),
-        PXMathRadiansToDegree(rotation.Y),
-        PXMathRadiansToDegree(rotation.Z)
+        PXMathRADToDEG(rotation.X),
+        PXMathRADToDEG(rotation.Y),
+        PXMathRADToDEG(rotation.Z)
     );
 #endif
 }
@@ -758,14 +756,14 @@ void PXAPI PXCameraUpdate(PXCamera PXREF camera, const PXF32 deltaTime)
     PXRotor4DF32Normalize(&camera->Transform.Rotor);
 }
 
-void PXAPI PXCameraForward(const PXCamera PXREF camera, PXVector3F32 PXREF forward)
+void PXAPI PXCameraForward(const PXCamera PXREF camera, PXVector3_F32 PXREF forward)
 {
     if(!(camera && forward)) 
         return;
 
     // 1. Define standard OpenGL 4D unit forward vector (points down -Z)
-    PXVector4F32 unitForward = { 0.0f, 0.0f, -1.0f, 0.0f };
-    PXVector4F32 forward4;
+    PXVector4_F32 unitForward = { 0.0f, 0.0f, -1.0f, 0.0f };
+    PXVector4_F32 forward4;
 
     // 2. Rotate the 4D vector using your 4D transform rotor
     PXRotor4DF32RotateVector(&camera->Transform.Rotor, &unitForward, &forward4);
@@ -775,10 +773,10 @@ void PXAPI PXCameraForward(const PXCamera PXREF camera, PXVector3F32 PXREF forwa
     forward->Z = forward4.Z;
 
     // Optional but safe: ensure precision loss from consecutive rotations doesn't shrink the vector
-    PXVector3F32Normalize(forward);
+    PXVector3Normalize_F32(forward);
 }
 
-void PXAPI PXCameraRight(const PXCamera PXREF camera, PXVector3F32 PXREF right)
+void PXAPI PXCameraRight(const PXCamera PXREF camera, PXVector3_F32 PXREF right)
 {
     if(!(camera && right))
     {
@@ -786,8 +784,8 @@ void PXAPI PXCameraRight(const PXCamera PXREF camera, PXVector3F32 PXREF right)
     }
 
     // Standard OpenGL 4D unit right vector (points down +X)
-    PXVector4F32 unitRight = { 1.0f, 0.0f, 0.0f, 0.0f };
-    PXVector4F32 realRight;
+    PXVector4_F32 unitRight = { 1.0f, 0.0f, 0.0f, 0.0f };
+    PXVector4_F32 realRight;
 
     PXRotor4DF32RotateVector(&camera->Transform.Rotor, &unitRight, &realRight);
 
@@ -795,10 +793,10 @@ void PXAPI PXCameraRight(const PXCamera PXREF camera, PXVector3F32 PXREF right)
     right->Y = realRight.Y;
     right->Z = realRight.Z;
 
-    PXVector3F32Normalize(right);
+    PXVector3Normalize_F32(right);
 }
 
-void PXAPI PXCameraUp(const PXCamera PXREF camera, PXVector3F32 PXREF up)
+void PXAPI PXCameraUp(const PXCamera PXREF camera, PXVector3_F32 PXREF up)
 {
     if(!(camera && up))
     {
@@ -806,8 +804,8 @@ void PXAPI PXCameraUp(const PXCamera PXREF camera, PXVector3F32 PXREF up)
     }
 
     // Standard OpenGL 4D unit up vector (points down +Y)
-    PXVector4F32 unitUp = { 0.0f, 1.0f, 0.0f, 0.0f };
-    PXVector4F32 realUp;
+    PXVector4_F32 unitUp = { 0.0f, 1.0f, 0.0f, 0.0f };
+    PXVector4_F32 realUp;
 
     PXRotor4DF32RotateVector(&camera->Transform.Rotor, &unitUp, &realUp);
 
@@ -815,19 +813,20 @@ void PXAPI PXCameraUp(const PXCamera PXREF camera, PXVector3F32 PXREF up)
     up->Y = realUp.Y;
     up->Z = realUp.Z;
 
-    PXVector3F32Normalize(up);
+    PXVector3Normalize_F32(up);
 }
 
+#if 0
 void PXAPI PXCameraOrthonormalBasisGet
 (
     const PXCamera PXREF camera,
-    PXVector3F32 PXREF out_right,
-    PXVector3F32 PXREF out_up,
-    PXVector3F32 PXREF out_forward
+    pxVector3 PXREF out_right,
+    pxVector3 PXREF out_up,
+    pxVector3 PXREF out_forward
 )
 {
     // 1. Define the World's True Up Vector (Y-axis assumed to be world up)
-    const PXVector3F32 WORLD_UP = { 0.0f, 1.0f, 0.0f };
+    const pxVector3 WORLD_UP = { 0.0f, 1.0f, 0.0f };
 
     // Step 1: Get the initial best estimate for Forward (Z axis).
     // We reuse your original logic to get the direction vector.
@@ -865,9 +864,9 @@ void PXAPI PXCameraOrthonormalBasisGet
 void PXAPI PXCameraOrthonormalBasisGetEuler
 (
     const PXCamera PXREF camera,
-    PXVector3F32 PXREF out_right,
-    PXVector3F32 PXREF out_up,
-    PXVector3F32 PXREF out_forward
+    pxVector3 PXREF out_right,
+    pxVector3 PXREF out_up,
+    pxVector3 PXREF out_forward
 )
 {   
     const PXEulerAngle3F32 PXREF pxEulerAngle = &camera->AccumulatorRAD;
@@ -877,10 +876,10 @@ void PXAPI PXCameraOrthonormalBasisGetEuler
     float pitch_rad = pxEulerAngle->Y;
 
     /* 2. Calculate trigs using our Taylor series functions */
-    float cos_yaw = PXMathCosinusRADF32(yaw_rad);
-    float sin_yaw = PXMathSinusRADF32(yaw_rad);
-    float cos_pitch = PXMathCosinusRADF32(pitch_rad);
-    float sin_pitch = PXMathSinusRADF32(pitch_rad);
+    float cos_yaw = PXMathCosRAD_F32(yaw_rad);
+    float sin_yaw = PXMathSinRADF32(yaw_rad);
+    float cos_pitch = PXMathCosRAD_F32(pitch_rad);
+    float sin_pitch = PXMathSinRADF32(pitch_rad);
 
     /* 3. Compute Forward Vector from Euler coordinates */
     out_forward->X = cos_yaw * cos_pitch;
@@ -894,7 +893,7 @@ void PXAPI PXCameraOrthonormalBasisGetEuler
     PXVector3F32Normalize(out_forward);
 
     /* 4. Cross product with absolute World Up to get Right vector */
-    PXVector3F32 world_up = { 0.0f, 1.0f, 0.0f };
+    pxVector3 world_up = { 0.0f, 1.0f, 0.0f };
 
     PXVector3F32CrossProduct(out_right, &world_up, out_forward);
     PXVector3F32Normalize(out_right);
@@ -902,6 +901,7 @@ void PXAPI PXCameraOrthonormalBasisGetEuler
     /* 5. Get localized Up vector */
     PXVector3F32CrossProduct(out_up, out_forward, out_right);
 }
+#endif
 
 void PXAPI PXCameraMakeMatrix
 (
@@ -910,18 +910,18 @@ void PXAPI PXCameraMakeMatrix
     PXMatrixModelViewProjection PXREF pxMatrixModelViewProjection
 )
 {
-    PXVector4F32 PXREF cameraPosition = &camera->Transform.Position;
+    PXVector4_F32 PXREF cameraPosition = &camera->Transform.Position;
 
-    PXVector3F32 cameraRight;
-    PXVector3F32 cameraUp;
-    PXVector3F32 cameraForward;
+    PXLocalAxes3D pxLocalAxes3D;
 
 
-    PXMatrix4x4F PXREF model = &pxMatrixModelViewProjection->MatrixModel;
-    PXMatrix4x4F PXREF view = &pxMatrixModelViewProjection->MatrixView;
-    PXMatrix4x4F PXREF projection = &pxMatrixModelViewProjection->MatrixProjection;
+    PXMatrixR4C4_F32 PXREF model = &pxMatrixModelViewProjection->MatrixModel;
+    PXMatrixR4C4_F32 PXREF view = &pxMatrixModelViewProjection->MatrixView;
+    PXMatrixR4C4_F32 PXREF projection = &pxMatrixModelViewProjection->MatrixProjection;
 
-    PXCameraOrthonormalBasisGetEuler(camera, &cameraRight, &cameraUp, &cameraForward);
+    
+    PXMatrixR4C4FLocalAxes3DGet(PXNull, &pxLocalAxes3D);
+    //PXCameraOrthonormalBasisGetEuler(camera, &cameraRight, &cameraUp, &cameraForward);
 
     //-----------------------------------------------------
     // Model
@@ -931,65 +931,9 @@ void PXAPI PXCameraMakeMatrix
 
     //-----------------------------------------------------
     // View
-#if 1
-   // PXEulerAngle3F32ToMatrix4x4(&camera->AccumulatorRAD, &pxMatrixModelViewProjection->MatrixView);
-    //PXMatrix4x4FMove3F(&pxMatrixModelViewProjection->MatrixView, &camera->Transform.Position);
+    const PXVector3_F32 cameraUp = { 0.0f, 1.0f ,0.0f };
 
-
-
-    view->Data[0] = cameraRight.X;
-    view->Data[1] = cameraUp.X;
-    view->Data[2] = cameraForward.X;
-    view->Data[3] = 0.0f;
-
-    /* Column 1 */
-    view->Data[4] = cameraRight.Y;
-    view->Data[5] = cameraUp.Y;
-    view->Data[6] = cameraForward.Y;
-    view->Data[7] = 0.0f;
-
-    /* Column 2 */
-    view->Data[8] = cameraRight.Z;
-    view->Data[9] = cameraUp.Z;
-    view->Data[10] = cameraForward.Z;
-    view->Data[11] = 0.0f;
-
-    /* Column 3 (Eye position translation mapping) */
-    view->Data[12] = -PXVector3F32DotProduct(&cameraRight, cameraPosition);
-    view->Data[13] = -PXVector3F32DotProduct(&cameraUp, cameraPosition);
-    view->Data[14] = -PXVector3F32DotProduct(&cameraForward, cameraPosition);
-    view->Data[15] = 1.0f;
-
-
-
-#else
-    PXVector4F32 currentPosition = camera->Transform.Position;
-
-    // --- STEP 2: Calculate Target Position (Position + Direction) ---
-    // The target is simply the current position moved forward by a defined look-ahead distance.
-    const float LOOK_AHEAD_DISTANCE = 1.0f; // How far ahead to "look"
-    PXVector3F32 targetPosition;
-
-    targetPosition.X = currentPosition.X + (cameraForward.X * LOOK_AHEAD_DISTANCE);
-    targetPosition.Y = currentPosition.Y + (cameraForward.Y * LOOK_AHEAD_DISTANCE); // Y remains constant for basic ground movement
-    targetPosition.Z = currentPosition.Z + (cameraForward.Z * LOOK_AHEAD_DISTANCE);
-
-
-    // --- STEP 3: Construct the View Matrix using LookAt ---
-    //PXVector3F32 worldUp = { 0.0f, 1.0f, 0.0f };
-
-    // Now we pass three *correctly calculated* vectors to LookAt:
-    // The actual current position, the calculated target (forward), and world up.
-    PXMatrix4x4FLookAt
-    (
-        &pxMatrixModelViewProjection->MatrixView,
-        &currentPosition,       // Anchor Point (P)
-        &targetPosition,       // Target Point (T = P + ForwardVector * Distance)
-        &cameraUp                // Up Vector (U)
-    );
-#endif
-
-    //PXMatrix4x4FInverse(&pxMatrixModelViewProjection->MatrixView);
+    PXMatrixR4C4FLookAt(view, &camera->Transform.Position, &camera->LookAtPosition, &cameraUp);
     //-----------------------------------------------------
 
     //-----------------------------------------------------
@@ -1000,13 +944,14 @@ void PXAPI PXCameraMakeMatrix
     {
         case PXCameraPerspective3D:
         {
-            PXMatrix4x4FPerspective
+            PXMatrixR4C4FPerspective
             (
                 projection,
                 camera->FieldOfView,
                 aspectRatio,
                 camera->Near,
-                camera->Far
+                camera->Far,
+                PXTrue
             );
 
             break;
@@ -1019,7 +964,7 @@ void PXAPI PXCameraMakeMatrix
             const PXF32 bottom = -(camera->Rectangle.Height / 2.0f) * scaling;
             const PXF32 top = (camera->Rectangle.Height / 2.0f) * scaling;
 
-            PXMatrix4x4FOrthographic
+            PXMatrixR4C4FOrthographic
             (
                 projection,
                 left, 
@@ -1027,7 +972,8 @@ void PXAPI PXCameraMakeMatrix
                 bottom, 
                 top,
                 camera->Near,
-                camera->Far
+                camera->Far,
+                PXTrue
             );
             break;
         }
@@ -1049,8 +995,8 @@ void PXAPI PXCameraMakeMatrix2
 
     PXCameraMakeMatrix(camera, modelTransform, &pxMatrixModelViewProjection);
 
-    PXMatrix4x4FCopy(&pxMatrixModelViewProjectionSquashed->MatrixModelView, &pxMatrixModelViewProjection.MatrixModel);
-    PXMatrix4x4FMultiply(&pxMatrixModelViewProjectionSquashed->MatrixModelView, &pxMatrixModelViewProjection.MatrixView);
+    PXMatrixR4C4FCopy(&pxMatrixModelViewProjectionSquashed->MatrixModelView, &pxMatrixModelViewProjection.MatrixModel);
+    PXMatrixR4C4FMultiply(&pxMatrixModelViewProjectionSquashed->MatrixModelView, &pxMatrixModelViewProjection.MatrixView);
 
     pxMatrixModelViewProjectionSquashed->MatrixProjection = pxMatrixModelViewProjection.MatrixProjection;
 }*/
