@@ -88,7 +88,7 @@ void PXAPI PXDirectoryEntryStore(PXDirectorySearchCache PXREF pxDirectorySearchC
         &pxDirectorySearchCache->FilePathCache,
         &pxFileEntryINPUT->ID,
         pxFileEntryINPUT->FilePath.Data,
-        pxFileEntryINPUT->FilePath.SizeUsed
+        pxFileEntryINPUT->FilePath.SizeInBytesUsed
     );
 
     PXListAdd(&pxDirectorySearchCache->EntryList, pxFileEntryINPUT);
@@ -192,7 +192,7 @@ PXResult PXAPI PXDirectorySearch(PXDirectorySearchCache PXREF pxDirectorySearchC
 
 #if PXLogEnable
     // Fix stale references because an reallocation could have moved the data
-    for(PXSize i = 0; i < pxDirectorySearchCache->EntryList.EntryAmountUsed; ++i)
+    for(PXSize i = 0; i < pxDirectorySearchCache->EntryList.BlockAmountUsed; ++i)
     {
         PXFileEntry PXREF pxFileEntry = PXListItemAtIndexGetT(PXFileEntry, &pxDirectorySearchCache->EntryList, i);
 
@@ -205,7 +205,7 @@ PXResult PXAPI PXDirectorySearch(PXDirectorySearchCache PXREF pxDirectorySearchC
             &pxDirectorySearchCache->FilePathCache,
             &key,
             &pxText.A,
-            &pxText.SizeUsed
+            &pxText.SizeInBytesUsed
         );
 
 
@@ -283,7 +283,7 @@ PXResult PXAPI PXDirectoryOpen(PXDirectorySearchCache PXREF pxDirectorySearchCac
 
     wchar_t seachDirectoryKeyW[PXPathSizeMax];
 
-    PXBool terminatedBySlash = directoryName->A[directoryName->SizeUsed - 1] == '/';
+    PXBool terminatedBySlash = directoryName->A[directoryName->SizeInBytesUsed - 1] == '/';
 
     PXText searchDirText;
     PXTextFromAddressW(&searchDirText, seachDirectoryKeyW, 0, sizeof(seachDirectoryKeyW));
@@ -301,6 +301,7 @@ PXResult PXAPI PXDirectoryOpen(PXDirectorySearchCache PXREF pxDirectorySearchCac
     }
 
     WIN32_FIND_DATAW windowsDirectoryData;
+    PXClear(WIN32_FIND_DATAW, &windowsDirectoryData);
 
     // First entry
     {
@@ -324,6 +325,11 @@ PXResult PXAPI PXDirectoryOpen(PXDirectorySearchCache PXREF pxDirectorySearchCac
         do
         {
             PXBool succes = PXDirectoryNext(pxDirectorySearchCache, pxFileEntry);
+
+            if (!succes)
+            {
+                return PXResultRefusedDirectoryEmpty;
+            }
 
             isDotFolder =
                 pxFileEntry->Type == PXFileElementInfoTypeDictionaryRoot ||
@@ -588,11 +594,11 @@ PXResult PXAPI PXDirectoryCurrentGet(PXText PXREF workingDirectory)
         case TextFormatASCII:
         case TextFormatUTF8:
         {
-            return PXDirectoryCurrentA(workingDirectory->A, workingDirectory->SizeAllocated, &workingDirectory->SizeUsed);
+            return PXDirectoryCurrentA(workingDirectory->A, workingDirectory->SizeInBytesAllocated, &workingDirectory->SizeInBytesUsed);
         }
         case TextFormatUNICODE:
         {
-            return PXDirectoryCurrentW(workingDirectory->W, workingDirectory->SizeAllocated, &workingDirectory->SizeUsed);
+            return PXDirectoryCurrentW(workingDirectory->W, workingDirectory->SizeInBytesAllocated, &workingDirectory->SizeInBytesUsed);
         }
         default:
             return PXResultRefusedParameterInvalid;
@@ -877,7 +883,7 @@ PXResult PXAPI PXDirectorySpecialFolderGet(const PXDirectioySpecialFolder pxDire
         return PXResultInvalid;
     }
 
-    pxTextSpecialFolder->SizeUsed = PXTextLengthA(pxTextSpecialFolder->A, PXPathSizeMax);
+    pxTextSpecialFolder->SizeInBytesUsed = PXTextLengthA(pxTextSpecialFolder->A, PXPathSizeMax);
 
     if (!pxTextFileName)
     {
