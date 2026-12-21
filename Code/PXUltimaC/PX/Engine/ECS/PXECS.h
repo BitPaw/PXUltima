@@ -5,6 +5,7 @@
 
 #include <PX/Engine/PXID.h>
 #include <PX/OS/File/PXFileFormat.h>
+#include <PX/Container/Buffer/PXBuffer.h>
 
 // Base object for inheritence
 typedef struct PXECSCreateInfo_ PXECSCreateInfo;
@@ -23,7 +24,8 @@ typedef enum PXECSType_
     PXECSTypeEntity, // Spawnable
     PXECSTypeComponent, // Attachable data to entity
     PXECSTypeResource, // Data independed from an entity
-    PXECSTypeSystem,
+    PXECSTypeModuleGlobal,
+    PXECSTypeModuleInstanced,
     PXECSTypeContainer
 }
 PXECSType;
@@ -140,6 +142,7 @@ typedef struct PXECSRegisterInfoDynamic_
 {
     PXID ID;
     PXDictionary* LookupTable;
+    PXBuffer Types;
 }
 PXECSRegisterInfoDynamic;
 
@@ -150,22 +153,6 @@ typedef struct PXECSRegisterInfo_
     PXECSRegisterInfoDynamic* InfoDynamic;
 }
 PXECSRegisterInfo;
-
-#if 0
-typedef struct PXECSRegisterInfo_
-{
-    PXECSRegisterInfoStatic Static;
-    PXECSRegisterInfoDynamic Dynamic;
-}
-PXECSRegisterInfo;
-
-typedef struct PXECSTypeInfo_
-{
-    PXECSRegisterInfoStatic* Static;
-    PXECSRegisterInfoDynamic* Dynamic;
-}
-PXECSTypeInfo;
-#endif
 
 
 
@@ -304,6 +291,8 @@ typedef struct PXECSCreateInfo_
     //PXECSInfo** ObjectReference; // Reference to an address to be filled with an object
     //PXSize ObjectAmount; // If set to more than one, "ObjectReference" will contain a list of values
 
+    PXEngineContext* Context;
+
     void* ResourceSource; // ???
     
     void* Parent;
@@ -315,6 +304,7 @@ typedef struct PXECSCreateInfo_
     PXI32U Flags;
 
     // Type reflection info
+    PXBool AvoidStoreType;
     const PXECSRegisterInfoStatic* Static;
     PXECSRegisterInfoDynamic* Dynamic;
 
@@ -331,8 +321,6 @@ typedef struct PXECSCreateInfo_
     PXFileFormatInfo FormatInfoExpected;    // The format detected by the resource loader
     PXFile* FileCurrent;
 
-    struct PXEngine_* Engine;
-
     // Stats for benchmarking
     PXF32 TimePeek;
     PXF32 TimeTransphere;
@@ -345,16 +333,8 @@ PXECSCreateInfo;
 // 1. Spawn object reference, if type does not exist yield error
 
 PXPublic PXResult PXAPI PXECSInit(void);
-PXPublic PXResult PXAPI PXECSCreate(PXECSInfo** pxECSInfoREF, PXECSCreateInfo PXREF pxECSCreateInfo);
 
-PXPublic PXSize PXAPI PXECSTypeAmount(void);
-PXPublic PXResult PXAPI PXECSTypeGet(PXECSRegisterInfo PXREF pxECSTypeInfo, const PXSize index);
 
-PXPublic PXSize PXAPI PXECSEntryAmount(void);
-PXPublic PXResult PXAPI PXECSEntryAdd(PXECSInfo PXREF pxECSInfo);
-PXPublic PXECSInfo* PXAPI PXECSEntryGetViaIndex(const PXSize index);
-PXPublic PXECSInfo* PXAPI PXECSEntryGetViaID(const PXID pxID);
-PXPublic PXECSInfo* PXAPI PXECSEntryGetViaName(PXText PXREF pxText);
 //---------------------------------------------------------
 
 PXPublic PXResult PXAPI PXECSLoad(PXECSInfo PXREF pxECSInfo, PXECSCreateInfo PXREF pxECSCreateInfo);
