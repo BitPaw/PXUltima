@@ -7,6 +7,7 @@
 #include <PX/Type/PXMaterial.h>
 #include <PX/Container/Buffer/PXBuffer.h>
 #include <PX/Type/PXBufferLayout.h>
+#include <PX/OS/Graphic/PXGraphic.h>
 
 // Range of index data that is one and the same material.
 // Or just different things.
@@ -25,6 +26,22 @@ typedef struct PXIndexSegment_
 }
 PXIndexSegment;
 
+typedef struct  PXIndexBufferInfo_
+{
+    PXBuffer Data; // Actual data
+
+    PXGPUMemoryMode MemoryMode;
+    PXDrawMode DrawMode;
+
+    PXI8U BitPerIndex; // 8=char, 16=short, 32=int. Bitsize of the type
+
+#if OSUnix
+#elif OSWindows
+    HANDLE SharedHandle;
+#endif 
+}
+PXIndexBufferInfo;
+
 
 // Index buffer, used to store the vertex render order.
 // Additionally contains info about how to actually render, like modes.
@@ -39,16 +56,13 @@ typedef struct PXIndexBuffer_
         struct IDirect3DIndexBuffer9* DX_9;
     };
 
-    PXBuffer Data; // Actual data
+    PXIndexBufferInfo Data;
 
-    PXI8U BitPerIndex;
-
-    //PXI32U DataType; // Data type for buffer
+    // PXI32U DataType; // Data type for buffer
 
     PXI32U DrawModeID; // How to draw, modes like triangle or lines
-
-
     PXSize SegmentAmount; // 0=Not allowed. 1=Mesh is single, n=Segmented
+
     union
     {
         PXIndexSegment SegmentPrime; // Only used if Segment is only one
@@ -64,19 +78,9 @@ typedef struct PXIndexBufferCreateInfo_
 {
     PXECSCreateInfo Info;
 
-    PXBool IsConstData;
-
-    union
-    {
-        // Byte data for indexs 
-        void* IndexDataAddress;
-        const void* IndexDataAddressConst;
-    };
+    PXIndexBufferInfo Data;
 
     PXSize IndexAmount; // Not the size of this data but only the amount!
-
-    PXI8U Dimensions; // 3=Triangle, 4=Quads
-    PXI8U BitPerIndex; // 8,16,32,64
     
     PXSize AmountSegments; // aka amount of materials
 }
