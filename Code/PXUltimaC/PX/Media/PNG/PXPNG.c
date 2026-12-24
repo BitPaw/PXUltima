@@ -415,7 +415,7 @@ PXResult PXAPI PXPNGLoadFromFile(PXTexture2D PXREF pxTexture2D, PXECSCreateInfo 
                 break;
 
             case PXPNGColorRGB:
-                imageDataFormat = PXColorFormatRGBI8;
+                imageDataFormat = PXColorFormatRGB_I08;
                 break;
 
             case PXPNGColorInvalid:
@@ -425,7 +425,7 @@ PXResult PXAPI PXPNGLoadFromFile(PXTexture2D PXREF pxTexture2D, PXECSCreateInfo 
 
             case PXPNGColorPalette:
             case PXPNGColorRGBA:
-                imageDataFormat = PXColorFormatRGBAI8;
+                imageDataFormat = PXColorFormatRGBA_U08;
                 break;
 
             default:
@@ -576,7 +576,7 @@ PXResult PXAPI PXPNGLoadFromFile(PXTexture2D PXREF pxTexture2D, PXECSCreateInfo 
         (
             png,
             pxADAM7.DataOutput,
-            pxTexture2D->Data.Address,
+            pxTexture2D->Base.InfoTexture.PixelData.Address,
             png->ImageHeader.BitDepth,
             png->ImageHeader.ColorType
         );
@@ -1132,8 +1132,8 @@ PXSize PXAPI preProcessScanlines
 {
     PXSize width = pxTexture2D->Width;
     PXSize height = pxTexture2D->Height;
-    PXSize bpp = PXColorFormatBitsPerPixel(pxTexture2D->Format);
-    const PXByte* in = pxTexture2D->Data.Data;
+    PXSize bpp = PXColorFormatBitsPerPixel(pxTexture2D->Base.InfoTexture.Format);
+    const PXByte* in = pxTexture2D->Base.InfoTexture.PixelData.Address;
 
 
     /*
@@ -1256,7 +1256,7 @@ PXResult PXAPI PXPNGSaveToFile(PXTexture2D PXREF pxTexture2D, PXECSCreateInfo PX
         const PXI8U compressionMethod = 0;
         const PXI8U filterMethod = 0;
 
-        switch(pxTexture2D->Format)
+        switch(pxTexture2D->Base.InfoTexture.Format)
         {
             case PXColorFormatInvalid:
                 return PXResultRefuedFormatIllegal;
@@ -1265,13 +1265,13 @@ PXResult PXAPI PXPNGSaveToFile(PXTexture2D PXREF pxTexture2D, PXECSCreateInfo PX
                 colorType = PXPNGColorGrayscaleAlpha;
                 break;
 
-            case PXColorFormatBGRI8:
-            case PXColorFormatRGBI8:
+            case PXColorFormatBGR_U08:
+            case PXColorFormatRGB_I08:
                 colorType = PXPNGColorRGB;
                 break;
 
-            case PXColorFormatRGBAI8:
-            case PXColorFormatBGRAI8:
+            case PXColorFormatRGBA_U08:
+            case PXColorFormatBGRA_U08:
                 colorType = PXPNGColorRGBA;
                 break;
         }
@@ -1284,7 +1284,7 @@ PXResult PXAPI PXPNGSaveToFile(PXTexture2D PXREF pxTexture2D, PXECSCreateInfo PX
         PXFileWriteI32UE(pxFile, pxTexture2D->Height, PXEndianBig);
 
         {
-            const PXI8U bitDepth = PXColorFormatBitsPerPixel(pxTexture2D->Format);
+            const PXI8U bitDepth = PXColorFormatBitsPerPixel(pxTexture2D->Base.InfoTexture.Format);
 
             PXFileWriteI8U(pxFile, bitDepth);
         }
@@ -1650,7 +1650,7 @@ PXResult PXAPI PXPNGImageDataDecompress(const PXPNG PXREF png, const void* pixel
     if(lodepng_color_mode_equal(&colorModeOut, &colorModeIn))
     {
         PXSize numbytes = lodepng_get_raw_size(width, height, &colorModeIn);
-        PXMemoryCopy(pixelDataIn, pixelDataOut, numbytes);
+        PXMemoryCopyEE(pixelDataIn, pixelDataOut, numbytes);
         return PXResultOK;
     }
 
@@ -1673,7 +1673,7 @@ PXResult PXAPI PXPNGImageDataDecompress(const PXPNG PXREF png, const void* pixel
             {
                 const PXSize numbytes = lodepng_get_raw_size(width, height, &colorModeIn);
 
-                PXMemoryCopy(pixelDataIn, pixelDataOut, numbytes);
+                PXMemoryCopyEE(pixelDataIn, pixelDataOut, numbytes);
 
                 return PXResultOK;
             }
@@ -1933,7 +1933,7 @@ void getPixelColorsRGBA8(unsigned char* buffer, PXSize numpixels, const unsigned
         {
             for(i = 0; i != numpixels; ++i, buffer += num_channels)
             {
-                PXMemoryCopy(&in[i * 3], buffer, 3);
+                PXMemoryCopyEE(&in[i * 3], buffer, 3);
                 buffer[3] = 255;
             }
             if(mode->key_defined)
@@ -1967,7 +1967,7 @@ void getPixelColorsRGBA8(unsigned char* buffer, PXSize numpixels, const unsigned
             {
                 unsigned index = in[i];
                 /*out of bounds of palette not checked: see lodepng_color_mode_alloc_palette.*/
-                PXMemoryCopy(&mode->palette[index * 4], buffer, 4u);
+                PXMemoryCopyEE(&mode->palette[index * 4], buffer, 4u);
             }
         }
         else
@@ -1977,7 +1977,7 @@ void getPixelColorsRGBA8(unsigned char* buffer, PXSize numpixels, const unsigned
             {
                 unsigned index = readBitsFromReversedStream(&j, in, mode->bitdepth);
                 /*out of bounds of palette not checked: see lodepng_color_mode_alloc_palette.*/
-                PXMemoryCopy(&mode->palette[index * 4], buffer, 4u);
+                PXMemoryCopyEE(&mode->palette[index * 4], buffer, 4u);
             }
         }
     }
@@ -2006,7 +2006,7 @@ void getPixelColorsRGBA8(unsigned char* buffer, PXSize numpixels, const unsigned
         {
             const PXSize size = numpixels * 4u;
 
-            PXMemoryCopy(in, buffer, size);
+            PXMemoryCopyEE(in, buffer, size);
         }
         else
         {
@@ -2058,7 +2058,7 @@ void getPixelColorsRGB8(unsigned char* buffer, PXSize numpixels, const unsigned 
         {
             PXSize size = numpixels * 3;
 
-            PXMemoryCopy(in, buffer, size);
+            PXMemoryCopyEE(in, buffer, size);
         }
         else
         {
@@ -2080,7 +2080,7 @@ void getPixelColorsRGB8(unsigned char* buffer, PXSize numpixels, const unsigned 
                 /*out of bounds of palette not checked: see lodepng_color_mode_alloc_palette.*/
 
                 const PXSize size = 3;
-                PXMemoryCopy(&mode->palette[index * 4], buffer, size);
+                PXMemoryCopyEE(&mode->palette[index * 4], buffer, size);
             }
         }
         else
@@ -2092,7 +2092,7 @@ void getPixelColorsRGB8(unsigned char* buffer, PXSize numpixels, const unsigned 
                 /*out of bounds of palette not checked: see lodepng_color_mode_alloc_palette.*/
 
                 const PXSize size = 3;
-                PXMemoryCopy(&mode->palette[index * 4], buffer, size);
+                PXMemoryCopyEE(&mode->palette[index * 4], buffer, size);
             }
         }
     }
@@ -2121,7 +2121,7 @@ void getPixelColorsRGB8(unsigned char* buffer, PXSize numpixels, const unsigned 
             {
                 const PXSize size = 3;
 
-                PXMemoryCopy(&in[i * 4], buffer, size);
+                PXMemoryCopyEE(&in[i * 4], buffer, size);
             }
         }
         else
